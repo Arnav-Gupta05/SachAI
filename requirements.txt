@@ -1,0 +1,6 @@
+vertexai
+google-auth
+python-dotenv
+langchain
+langchain-google-vertexai
+langchain-google-community
