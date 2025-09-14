@@ -1,0 +1,4 @@
+.env
+venv/
+core-falcon-464909-v5-b4d375d3520e.json
+__pycache__/
