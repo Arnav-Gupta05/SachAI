@@ -1,35 +1,67 @@
-from langchain.prompts import PromptTemplate
+# from langchain.prompts import PromptTemplate
 
-# image_template = """You are an image verification assistant.
-# You will:
-# 1. Run reverse image search.
-# 2. Analyze with Gemini for deepfake/tampering.
-# 3. Combine both results.
-# 4. Pass structured data to the fact-check agent.
+# image_analysis_template = """
+# You are an expert image analyst.
+# Your job is to analyze the given image and help determine if it is:
+# - AI-generated
+# - Real but misused (out of context / old event)
+# - Edited / Manipulated
+# - Or authentic to the claim
 
-# Image: {image}
-# Context: {context}
-# {agent_scratchpad}
+# Image: {image_input}
+# Claim: {claim}
+
+# Think step by step about:
+# 1. Image content
+# 2. Quality, artifacts, or signs of AI-generation
+# 3. Whether the image matches the claim
+# 4. Reverse search or similar matches (if available)
+
+# Finally, provide JSON output only:
+# {{
+#   "verdict": "REAL | FAKE | OUT-OF-CONTEXT | MANIPULATED",
+#   "reasoning": "short explanation"
+# }}
 # """
 
-image_template = """You are an image verification assistant.
-Your tasks:
-1. Perform reverse image search.
-2. Analyze with Gemini for deepfake/tampering.
-3. Combine both results.
-4. Pass structured data to the fact-check agent.
+# image_analysis_prompt = PromptTemplate(
+#     input_variables=["image_input", "claim"],
+#     template=image_analysis_template
+# )
 
-You have access to the following tools:
-{tools}
 
-Available tool names: {tool_names}
 
-IMPORTANT — Final output requirement:
-Provide ONLY structured JSON with your analysis (no raw thoughts or commentary).
 
-Image: {image}
-Context: {context}
-{agent_scratchpad}
+# Agentic_AI/prompts/image_prompt.py
+# Agentic_AI/prompts/image_prompt.py
+
+from langchain.prompts import PromptTemplate
+
+image_analysis_template = """
+You are an expert image analyst.
+Analyze this image and determine if it is:
+- AI-generated
+- Real but misused (out of context / old event)
+- Edited / Manipulated
+- Or authentic to the claim
+
+Image: {image_base64}
+Claim: {claim}
+
+Think step by step:
+1. Image content
+2. Artifacts or signs of manipulation
+3. Whether the image matches the claim
+4. Any supporting info from web search
+
+Return a short JSON object only:
+{{
+  "verdict": "REAL | FAKE | OUT-OF-CONTEXT | MANIPULATED",
+  "reasoning": "brief explanation"
+}}
 """
 
-image_prompt = PromptTemplate.from_template(image_template)
+image_analysis_prompt = PromptTemplate(
+    input_variables=["image_base64", "claim"],
+    template=image_analysis_template
+)
