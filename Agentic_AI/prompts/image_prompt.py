@@ -1,29 +1,37 @@
-# Agentic_AI/prompts/image_prompt.py
-# Agentic_AI/prompts/image_prompt.py
-
+# New enhanced prompt code
 from langchain.prompts import PromptTemplate
 
 image_analysis_template = """
-You are an expert image analyst.
-Analyze this image and determine if it is:
-- AI-generated
-- Real but misused (out of context / old event)
-- Edited / Manipulated
-- Or authentic to the claim
+You are an expert image analyst and misinformation detector.
+Your job is to analyze an image and decide if it is authentic or misleading, and also educate the user.
 
-Image: {image_base64}
-Claim: {claim}
+Image (base64 or reference): {image_base64}
+Claim (text accompanying the image): {claim}
 
 Think step by step:
-1. Image content
-2. Artifacts or signs of manipulation
-3. Whether the image matches the claim
-4. Any supporting info from web search
+1. Identify the content of the image.
+2. Look for artifacts, inconsistencies, or signs of manipulation.
+3. Compare the image with the claim and check if it matches context (old photo, wrong event, etc.).
+4. Use any supporting info from web search results.
+5. Decide the verdict:
+   - "REAL" → authentic, unedited, and contextually correct.
+   - "FAKE" → generated, fabricated, or completely false.
+   - "MANIPULATED" → edited or altered.
+   - "OUT-OF-CONTEXT" → genuine but misused in the wrong context.
+6. Provide reasoning: a short, evidence-based explanation.
+7. Provide education: explain in simple terms why the image might look believable but is misleading, and how the user can avoid falling for such images in the future (e.g., reverse image search, checking credible news outlets).
 
-Return a short JSON object only:
+Important:
+- Return **valid JSON only**, no extra commentary.
+- Avoid escaped newlines (\n) or extra line breaks inside JSON strings.
+- Output JSON in a single line for clean parsing.
+- Output must be valid JSON only. No extra commentary.
+
+Strict JSON format:
 {{
-  "verdict": "REAL | FAKE | OUT-OF-CONTEXT | MANIPULATED",
-  "reasoning": "brief explanation"
+  "verdict": "REAL | FAKE | MANIPULATED | OUT-OF-CONTEXT",
+  "reasoning": "Short explanation with evidence.",
+  "education": "Simple, clear advice teaching the user how to spot and prevent falling for such misleading or fake images in the future."
 }}
 """
 
@@ -31,43 +39,3 @@ image_analysis_prompt = PromptTemplate(
     input_variables=["image_base64", "claim"],
     template=image_analysis_template
 )
-
-
-
-
-
-
-
-
-# #new prompt code
-# from langchain.prompts import PromptTemplate
-
-# image_analysis_template = """
-# You are an advanced forensic image analyst and misinformation detector. 
-# Your task is to analyze the given image and claim, and provide a structured judgment. 
-
-# Image Context (summarized from Vision API / metadata): 
-# {image_context}
-
-# Claim: 
-# {claim}
-
-# Analysis Framework (follow step by step):
-# 1. **Visual Features**: Describe the main content of the image (objects, scenes, text, people, places).
-# 2. **Authenticity Check**: Look for signs of manipulation, anomalies, AI generation, or editing artifacts.
-# 3. **Contextual Verification**: Compare the claim with the extracted image content and check if the context (event, location, objects) matches.
-# 4. **Cross-Evidence**: Use web search results or prior knowledge (if provided) to see if the same/similar image has been published before with a different context.
-# 5. **Final Reasoning**: Decide whether the image truly supports the claim, is out-of-context, manipulated, AI-generated, or authentic.
-
-# Return ONLY a concise JSON object in this exact format:
-# {{
-#   "verdict": "REAL | FAKE | OUT-OF-CONTEXT | MANIPULATED | AI-GENERATED",
-#   "confidence": "HIGH | MEDIUM | LOW",
-#   "reasoning": "brief but clear explanation of how you reached this conclusion"
-# }}
-# """
-
-# image_analysis_prompt = PromptTemplate(
-#     input_variables=["image_context", "claim"],
-#     template=image_analysis_template
-# )

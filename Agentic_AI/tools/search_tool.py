@@ -30,13 +30,3 @@ def run_search(query: str):
 
 
 
-
-
-
-# def run_search(query: str):
-#     results = search.results(query, num_results=3)  # Limit to 3 results
-#     # Return only what the agent actually needs
-#     return [
-#         {"title": r["title"], "snippet": r["snippet"], "link": r["link"]}
-#         for r in results
-#     ]

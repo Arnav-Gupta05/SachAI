@@ -1,9 +1,9 @@
 #Updated code
 from langchain.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from Agentic_AI.llm import llm
-from Agentic_AI.tools.search_tool import run_search
-from Agentic_AI.prompts.fact_check_prompt import fact_check_prompt  # same prompt as before
+from llm import llm
+from tools.search_tool import run_search
+from prompts.fact_check_prompt import fact_check_prompt
 
 # Build chain once (instead of inside the function)
 fact_check_chain = fact_check_prompt | llm | StrOutputParser()

@@ -6,10 +6,10 @@ from PIL import Image
 
 from langchain.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from Agentic_AI.llm import llm
-from Agentic_AI.prompts.image_prompt import image_analysis_prompt
-from Agentic_AI.tools.image_tools import reverse_image_search
-from Agentic_AI.agents.fact_checker import fact_check_text
+from llm import llm
+from prompts.image_prompt import image_analysis_prompt
+from tools.image_tools import reverse_image_search
+from agents.fact_checker import fact_check_text
 
 
 def load_image_as_base64(image_input: str) -> str:
@@ -61,3 +61,12 @@ Gemini Analysis:
     # Step 4: Fact-check
     final_verdict = fact_check_text(claim, combined_context)  # pass claim + context
     return final_verdict
+
+
+
+
+
+
+
+
+
