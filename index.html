@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatBot Pro - AI Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#fafafa',
+                        foreground: '#202124',
+                        card: '#ffffff',
+                        'card-foreground': '#202124',
+                        border: '#dadce0',
+                        input: '#ffffff',
+                        primary: '#1a73e8',
+                        'primary-foreground': '#ffffff',
+                        'muted-foreground': '#5f6368',
+                        'chat-user': '#1a73e8',
+                        'chat-user-foreground': '#ffffff',
+                        'chat-bot': '#f8f9fa',
+                        'chat-bot-foreground': '#202124',
+                        'google-blue': '#4285f4',
+                        'google-red': '#ea4335',
+                        'google-yellow': '#fbbc04',
+                        'google-green': '#34a853'
+                    },
+                    fontFamily: {
+                        'google': ['Google Sans', 'Roboto', 'Arial', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'google': '0 1px 2px 0 rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15)',
+                        'google-lg': '0 2px 10px 0 rgba(60,64,67,.3), 0 1px 4px 0 rgba(60,64,67,.15)'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-down {
+            animation: slideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; transform: translateY(-8px); }
+            to { opacity: 1; max-height: 200px; transform: translateY(0); }
+        }
+        .hover-lift {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .hover-lift:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px 0 rgba(60,64,67,.3), 0 2px 6px 0 rgba(60,64,67,.15);
+        }
+        .google-focus {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .google-focus:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-background font-google">
+    <!-- Enhanced navbar with Google-like branding and navigation -->
+    <nav class="bg-white border-b border-border shadow-google sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo and Brand -->
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-google-blue via-google-red to-google-yellow rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-medium text-foreground">ChatBot Pro</h1>
+                            <p class="text-xs text-muted-foreground -mt-1">AI Assistant</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Enhanced hero section with better typography and layout -->
+    <div class="bg-gradient-to-b from-white to-gray-50 border-b border-border">
+        <div class="max-w-4xl mx-auto px-4 py-8 text-center">
+            <h2 class="text-3xl font-normal text-foreground mb-2">How can I help you today?</h2>
+            <p class="text-muted-foreground text-base">Send text, images, or both to get intelligent responses from your AI assistant</p>
+        </div>
+    </div>
+
+    <!-- Chat Messages -->
+    <div class="flex-1 max-w-4xl mx-auto w-full px-4 py-8">
+        <div id="messages-container" class="space-y-6">
+            <!-- Added welcome message with better styling -->
+            <div class="flex justify-center">
+                <div class="bg-white border border-border rounded-2xl p-6 shadow-google max-w-md text-center">
+                    <div class="w-12 h-12 bg-gradient-to-br from-google-blue to-google-green rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-medium text-foreground mb-2">Welcome to ChatBot Pro</h3>
+                    <p class="text-sm text-muted-foreground">Start a conversation by typing a message or uploading an image below.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Loading Animation -->
+        <div id="loading-indicator" class="hidden">
+            <div class="flex justify-start fade-in">
+                <div class="bg-white border border-border text-foreground p-4 rounded-2xl shadow-google max-w-[80%] md:max-w-[60%]">
+                    <div class="flex items-center gap-3">
+                        <div class="flex space-x-1">
+                            <div class="w-2 h-2 bg-google-blue rounded-full animate-bounce"></div>
+                            <div class="w-2 h-2 bg-google-red rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                            <div class="w-2 h-2 bg-google-yellow rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                        </div>
+                        <span class="text-sm text-muted-foreground">ChatBot is thinking...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="messages-end"></div>
+    </div>
+
+    <!-- Enhanced input area with better Google-like styling -->
+    <div class="border-t border-border bg-white/80 backdrop-blur-sm sticky bottom-0" style="position: absolute; width: 100%;">
+        <div class="max-w-4xl mx-auto px-4 py-6">
+            <form id="chat-form" class="space-y-4">
+                <!-- Image Preview -->
+                <div id="image-preview" class="hidden relative slide-down">
+                    <div class="bg-white border border-border rounded-xl p-3 shadow-google inline-block">
+                        <div class="flex items-center gap-3">
+                            <img id="preview-image" src="/placeholder.svg" alt="Preview" class="h-16 w-16 object-cover rounded-lg border border-border">
+                            <div class="text-sm">
+                                <p class="font-medium text-foreground">Image attached</p>
+                                <p class="text-muted-foreground">Ready to send</p>
+                            </div>
+                            <button type="button" id="remove-image" class="ml-2 h-8 w-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image URL Input -->
+                <div id="image-url-input" class="hidden slide-down">
+                    <div class="bg-white border border-border rounded-xl shadow-google p-4">
+                        <label class="block text-sm font-medium text-foreground mb-2">Image URL</label>
+                        <input type="text" id="image-url" placeholder="https://example.com/image.jpg" class="w-full px-4 py-3 bg-white border border-border rounded-lg google-focus text-foreground placeholder-muted-foreground">
+                    </div>
+                </div>
+
+                <!-- Main Input -->
+                <div class="bg-white border border-border rounded-2xl shadow-google-lg hover-lift">
+                    <div class="flex items-end gap-3 p-4">
+                        <div class="flex-1">
+                            <textarea id="message-input" placeholder="Message ChatBot Pro..." rows="1" class="w-full resize-none bg-transparent border-0 focus:outline-none text-foreground placeholder-muted-foreground text-base leading-6" style="max-height: 120px;"></textarea>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="upload-btn" class="h-10 w-10 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors group">
+                                <svg class="w-5 h-5 text-muted-foreground group-hover:text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21,15 16,10 5,21"></polyline>
+                                </svg>
+                            </button>
+                            <button type="button" id="url-btn" class="h-10 w-10 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors group">
+                                <svg class="w-5 h-5 text-muted-foreground group-hover:text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                                </svg>
+                            </button>
+                            <button type="submit" id="send-btn" class="h-10 w-10 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-all hover-lift">
+                                <svg id="send-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path d="m22 2-7 20-4-9-9-4Z"></path>
+                                    <path d="M22 2 11 13"></path>
+                                </svg>
+                                <svg id="loading-icon" class="w-5 h-5 animate-spin hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <input type="file" id="file-input" accept="image/*" class="hidden">
+            
+            <!-- Added helpful tips section -->
+            <div class="mt-4 text-center">
+                <p class="text-xs text-muted-foreground">
+                    ChatBot Pro can make mistakes. Consider checking important information.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ChatBot {
+            constructor() {
+                this.messages = [];
+                this.isLoading = false;
+                this.currentImageUrl = '';
+                this.showImageInput = false;
+                this.showWelcome = true;
+                
+                this.initializeElements();
+                this.bindEvents();
+                this.setupTextareaAutoResize();
+                this.setupPasteHandling();
+            }
+
+            initializeElements() {
+                this.messagesContainer = document.getElementById('messages-container');
+                this.loadingIndicator = document.getElementById('loading-indicator');
+                this.chatForm = document.getElementById('chat-form');
+                this.messageInput = document.getElementById('message-input');
+                this.imageUrlInput = document.getElementById('image-url');
+                this.imagePreview = document.getElementById('image-preview');
+                this.previewImage = document.getElementById('preview-image');
+                this.imageUrlContainer = document.getElementById('image-url-input');
+                this.fileInput = document.getElementById('file-input');
+                this.sendBtn = document.getElementById('send-btn');
+                this.sendIcon = document.getElementById('send-icon');
+                this.loadingIcon = document.getElementById('loading-icon');
+                this.messagesEnd = document.getElementById('messages-end');
+            }
+
+            bindEvents() {
+                this.chatForm.addEventListener('submit', (e) => this.handleSubmit(e));
+                this.fileInput.addEventListener('change', (e) => this.handleImageUpload(e));
+                this.imageUrlInput.addEventListener('input', (e) => this.handleImageUrlChange(e));
+                
+                document.getElementById('upload-btn').addEventListener('click', () => {
+                    this.fileInput.click();
+                });
+                
+                document.getElementById('url-btn').addEventListener('click', () => {
+                    this.toggleImageUrlInput();
+                });
+                
+                document.getElementById('remove-image').addEventListener('click', () => {
+                    this.removeImage();
+                });
+
+                this.messageInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.chatForm.dispatchEvent(new Event('submit'));
+                    }
+                });
+            }
+
+            setupTextareaAutoResize() {
+                this.messageInput.addEventListener('input', () => {
+                    this.messageInput.style.height = 'auto';
+                    this.messageInput.style.height = Math.min(this.messageInput.scrollHeight, 120) + 'px';
+                });
+            }
+
+            setupPasteHandling() {
+                document.addEventListener('paste', (e) => this.handlePaste(e));
+                this.messageInput.addEventListener('paste', (e) => this.handlePaste(e));
+                document.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    this.showPasteHint(true);
+                });
+                document.addEventListener('dragleave', (e) => {
+                    if (!e.relatedTarget) {
+                        this.showPasteHint(false);
+                    }
+                });
+                document.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    this.showPasteHint(false);
+                    this.handleDrop(e);
+                });
+            }
+
+            handlePaste(e) {
+                const items = e.clipboardData?.items;
+                if (!items) return;
+
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    
+                    if (item.type.indexOf('image') !== -1) {
+                        e.preventDefault();
+                        const file = item.getAsFile();
+                        if (file) {
+                            this.processImageFile(file);
+                            this.showPasteSuccess();
+                        }
+                        break;
+                    }
+                }
+            }
+
+            handleDrop(e) {
+                const files = e.dataTransfer?.files;
+                if (!files || files.length === 0) return;
+
+                const file = files[0];
+                if (file.type.indexOf('image') !== -1) {
+                    this.processImageFile(file);
+                    this.showPasteSuccess();
+                }
+            }
+
+            processImageFile(file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.setImageUrl(e.target.result);
+                    this.messageInput.focus();
+                };
+                reader.readAsDataURL(file);
+            }
+
+            showPasteSuccess() {
+                const successDiv = document.createElement('div');
+                successDiv.className = 'fixed top-20 right-4 bg-google-green text-white px-4 py-2 rounded-lg shadow-google-lg z-50 fade-in';
+                successDiv.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span class="text-sm font-medium">Image pasted successfully!</span>
+                    </div>
+                `;
+                
+                document.body.appendChild(successDiv);
+                
+                setTimeout(() => {
+                    successDiv.remove();
+                }, 3000);
+            }
+
+            showPasteHint(show) {
+                let hintDiv = document.getElementById('paste-hint');
+                
+                if (show && !hintDiv) {
+                    hintDiv = document.createElement('div');
+                    hintDiv.id = 'paste-hint';
+                    hintDiv.className = 'fixed inset-0 bg-primary/10 backdrop-blur-sm z-40 flex items-center justify-center fade-in';
+                    hintDiv.innerHTML = `
+                        <div class="bg-white border-2 border-dashed border-primary rounded-2xl p-8 shadow-google-lg max-w-md text-center">
+                            <div class="w-16 h-16 bg-primary/10 rounded-full mx-auto mb-4 flex items-center justify-center">
+                                <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21,15 16,10 5,21"></polyline>
+                                </svg>
+                            </div>
+                            <h3 class="text-lg font-medium text-foreground mb-2">Drop your image here</h3>
+                            <p class="text-muted-foreground">Or paste an image from your clipboard</p>
+                        </div>
+                    `;
+                    document.body.appendChild(hintDiv);
+                } else if (!show && hintDiv) {
+                    hintDiv.remove();
+                }
+            }
+
+            async handleSubmit(e) {
+                e.preventDefault();
+                
+                const messageText = this.messageInput.value.trim();
+                const imageUrl = this.currentImageUrl;
+                
+                if (!messageText && !imageUrl) return;
+                
+                const userMessage = {
+                    id: Date.now().toString(),
+                    type: 'user',
+                    content: messageText,
+                    image: imageUrl || undefined,
+                    timestamp: new Date()
+                };
+                
+                this.addMessage(userMessage);
+                this.clearInputs();
+                this.setLoading(true);
+                
+                try {
+                    await this.sendToAPI(messageText, imageUrl);
+                    
+                    setTimeout(() => {
+                        const botMessage = {
+                            id: (Date.now() + 1).toString(),
+                            type: 'bot',
+                            content: `I received your message: "${messageText}"${imageUrl ? ' and your image.' : '.'} This is a demo response from ChatBot Pro. I'm here to help you with any questions or tasks you might have!`,
+                            timestamp: new Date()
+                        };
+                        this.addMessage(botMessage);
+                        this.setLoading(false);
+                    }, 2000);
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    this.setLoading(false);
+                }
+            }
+
+            async sendToAPI(message, image) {
+                const response = await fetch('http://localhost:3000/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        image: image || undefined,
+                    }),
+                });
+                return response;
+            }
+
+            addMessage(message) {
+                if (this.showWelcome && message.type === 'user') {
+                    this.hideWelcomeMessage();
+                    this.showWelcome = false;
+                }
+                
+                this.messages.push(message);
+                this.renderMessage(message);
+                this.scrollToBottom();
+            }
+
+            hideWelcomeMessage() {
+                const welcomeMessage = this.messagesContainer.querySelector('.bg-white.border.border-border.rounded-2xl.p-6');
+                if (welcomeMessage && welcomeMessage.parentElement) {
+                    welcomeMessage.parentElement.style.opacity = '0';
+                    welcomeMessage.parentElement.style.transform = 'translateY(-16px)';
+                    welcomeMessage.parentElement.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+                    
+                    setTimeout(() => {
+                        if (welcomeMessage.parentElement) {
+                            welcomeMessage.parentElement.remove();
+                        }
+                    }, 300);
+                }
+            }
+
+            renderMessage(message) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `flex ${message.type === 'user' ? 'justify-end' : 'justify-start'} fade-in`;
+                
+                const messageCard = document.createElement('div');
+                messageCard.className = `max-w-[80%] md:max-w-[60%] p-4 rounded-2xl shadow-google ${
+                    message.type === 'user' 
+                        ? 'bg-primary text-primary-foreground ml-12' 
+                        : 'bg-white border border-border text-foreground mr-12'
+                }`;
+                
+                let content = '';
+                
+                if (message.image) {
+                    content += `
+                        <div class="mb-3">
+                            <img src="${message.image}" alt="Uploaded content" class="rounded-xl max-w-full h-auto max-h-64 object-cover border border-border">
+                        </div>
+                    `;
+                }
+                
+                content += `
+                    <p class="text-sm leading-relaxed whitespace-pre-wrap">${message.content}</p>
+                    <div class="text-xs opacity-70 mt-3 flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12,6 12,12 16,14"></polyline>
+                        </svg>
+                        ${message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </div>
+                `;
+                
+                messageCard.innerHTML = content;
+                messageDiv.appendChild(messageCard);
+                this.messagesContainer.appendChild(messageDiv);
+            }
+
+            handleImageUpload(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.setImageUrl(e.target.result);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+
+            handleImageUrlChange(e) {
+                this.setImageUrl(e.target.value);
+            }
+
+            setImageUrl(url) {
+                this.currentImageUrl = url;
+                if (url) {
+                    this.previewImage.src = url;
+                    this.imagePreview.classList.remove('hidden');
+                } else {
+                    this.imagePreview.classList.add('hidden');
+                }
+            }
+
+            removeImage() {
+                this.currentImageUrl = '';
+                this.imageUrlInput.value = '';
+                this.imagePreview.classList.add('hidden');
+                this.fileInput.value = '';
+            }
+
+            toggleImageUrlInput() {
+                this.showImageInput = !this.showImageInput;
+                if (this.showImageInput) {
+                    this.imageUrlContainer.classList.remove('hidden');
+                } else {
+                    this.imageUrlContainer.classList.add('hidden');
+                }
+            }
+
+            clearInputs() {
+                this.messageInput.value = '';
+                this.messageInput.style.height = 'auto';
+                this.removeImage();
+                this.showImageInput = false;
+                this.imageUrlContainer.classList.add('hidden');
+            }
+
+            setLoading(loading) {
+                this.isLoading = loading;
+                
+                if (loading) {
+                    this.loadingIndicator.classList.remove('hidden');
+                    this.sendIcon.classList.add('hidden');
+                    this.loadingIcon.classList.remove('hidden');
+                    this.sendBtn.disabled = true;
+                    this.messageInput.disabled = true;
+                } else {
+                    this.loadingIndicator.classList.add('hidden');
+                    this.sendIcon.classList.remove('hidden');
+                    this.loadingIcon.classList.add('hidden');
+                    this.sendBtn.disabled = false;
+                    this.messageInput.disabled = false;
+                }
+            }
+
+            scrollToBottom() {
+                this.messagesEnd.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new ChatBot();
+        });
+    </script>
+</body>
+</html>
