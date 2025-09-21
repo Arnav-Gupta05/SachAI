@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image Analysis AI - Gemini Style</title>
+    <title>SachAI</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="shortcut icon" href="image.png" type="image/png">
     <script>
         tailwind.config = {
             theme: {
@@ -93,22 +94,13 @@
 <body class="min-h-screen bg-background font-google">
     <!-- Header -->
     <header class="bg-white border-b border-border shadow-gemini sticky top-0 z-50">
-        <div class="max-w-4xl mx-auto px-6 py-4">
+        <div class="max-w-4xl mx-auto px-6 py-2">
             <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 bg-gradient-to-br from-gemini-blue via-gemini-red to-gemini-yellow rounded-full flex items-center justify-center shadow-gemini">
-                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                        </svg>
-                    </div>
+                    <img src="/static/image.png" alt="" class="w-10">
                     <div>
-                        <h1 class="text-xl font-medium text-foreground">Image Analysis AI</h1>
-                        <p class="text-sm text-muted-foreground">Powered by advanced AI</p>
+                        <h1 class="text-xl font-medium text-foreground">SachAI</h1>
                     </div>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <div class="w-2 h-2 bg-gemini-green rounded-full animate-pulse-slow"></div>
-                    <span class="text-sm text-muted-foreground">Online</span>
                 </div>
             </div>
         </div>
@@ -127,8 +119,8 @@
     </div>
 
     <!-- Chat Container -->
-    <div class="max-w-4xl mx-auto px-6 py-8">
-        <div id="messages-container" class="space-y-8 mb-8">
+    <div class="max-w-4xl mx-auto px-6 py-12 mb-20">
+        <div id="messages-container" class="space-y-8 mb-12">
             <!-- Welcome Message -->
             <div class="flex justify-center animate-fade-in">
                 <div class="bg-white border border-border rounded-3xl p-8 shadow-gemini max-w-md text-center">
@@ -144,7 +136,7 @@
         </div>
 
         <!-- Loading Indicator -->
-        <div id="loading-indicator" class="hidden animate-slide-up">
+        <div id="loading-indicator" class="hidden animate-slide-up py-12">
             <div class="flex justify-start">
                 <div class="bg-white border border-border rounded-3xl p-6 shadow-gemini max-w-xs">
                     <div class="flex items-center gap-4">
@@ -153,7 +145,7 @@
                             <div class="typing-dot"></div>
                             <div class="typing-dot"></div>
                         </div>
-                        <span class="text-muted-foreground">Analyzing image...</span>
+                        <span class="text-muted-foreground">Analyzing ...</span>
                     </div>
                 </div>
             </div>
@@ -164,13 +156,13 @@
 
     <!-- Input Area -->
     <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t border-border">
-        <div class="max-w-4xl mx-auto px-6 py-6">
+        <div class="max-w-4xl mx-auto px-6 py-3">
             <form id="chat-form" class="space-y-4">
                 <!-- Image Preview -->
                 <div id="image-preview" class="hidden animate-slide-up">
                     <div class="bg-white border border-border rounded-2xl p-4 shadow-gemini inline-block">
                         <div class="flex items-center gap-4">
-                            <img id="preview-image" src="/placeholder.svg" alt="Preview" class="h-20 w-20 object-cover rounded-xl border border-border">
+                            <img id="preview-image" src="/static/image.png" alt="Preview" class="h-20 w-20 object-cover rounded-xl border border-border">
                             <div>
                                 <p class="font-medium text-foreground">Image ready for analysis</p>
                                 <p class="text-sm text-muted-foreground">Click send to analyze</p>
@@ -194,7 +186,7 @@
 
                 <!-- Main Input -->
                 <div class="bg-white border border-border rounded-3xl shadow-gemini-lg hover:shadow-gemini transition-all duration-300">
-                    <div class="flex items-end gap-4 p-6">
+                    <div class="flex items-end gap-4 p-4">
                         <div class="flex-1">
                             <textarea id="message-input" placeholder="Describe what you'd like to analyze about the image..." rows="1" class="w-full resize-none bg-transparent border-0 focus:outline-none text-foreground placeholder-muted-foreground text-base leading-relaxed" style="max-height: 120px;"></textarea>
                         </div>
@@ -232,6 +224,7 @@
                 this.messages = [];
                 this.isLoading = false;
                 this.currentImageUrl = '';
+                this.currentImageFile = null;
                 this.showImageInput = false;
                 this.showWelcome = true;
                 
@@ -338,9 +331,14 @@
             }
 
             processImageFile(file) {
+                // <CHANGE> Store the actual file for form data submission
+                this.currentImageFile = file;
+                this.currentImageUrl = ''; // Clear URL when using file
+                
                 const reader = new FileReader();
                 reader.onload = (e) => {
-                    this.setImageUrl(e.target.result);
+                    this.previewImage.src = e.target.result;
+                    this.imagePreview.classList.remove('hidden');
                     this.messageInput.focus();
                 };
                 reader.readAsDataURL(file);
@@ -375,17 +373,18 @@
                 
                 const messageText = this.messageInput.value.trim();
                 const imageUrl = this.currentImageUrl;
+                const imageFile = this.currentImageFile;
                 
-                if (!imageUrl) {
-                    this.showError('Please upload an image or provide an image URL to analyze.');
-                    return;
-                }
+                // if (!imageUrl && !imageFile) {
+                //     this.showError('Please upload an image or provide an image URL to analyze.');
+                //     return;
+                // }
                 
                 const userMessage = {
                     id: Date.now().toString(),
                     type: 'user',
                     content: messageText || 'Analyze this image',
-                    image: imageUrl,
+                    image: imageFile ? URL.createObjectURL(imageFile) : imageUrl,
                     timestamp: new Date()
                 };
                 
@@ -394,7 +393,7 @@
                 this.setLoading(true);
                 
                 try {
-                    const response = await this.sendToAPI(messageText, imageUrl);
+                    const response = await this.sendToAPI(messageText, imageUrl, imageFile);
                     const data = await response.json();
                     
                     // Parse the result which contains JSON string
@@ -432,16 +431,26 @@
                 }
             }
 
-            async sendToAPI(message, image) {
-                const response = await fetch('http://localhost:3000/api/chat', {
+            async sendToAPI(message, imageUrl, imageFile) {
+                // <CHANGE> Updated to use FormData and correct endpoint
+                const formData = new FormData();
+                
+                // Add message if provided
+                if (message) {
+                    formData.append('message', message);
+                }
+                
+                // Add image file if provided
+                if (imageFile) {
+                    formData.append('file', imageFile);
+                } else if (imageUrl) {
+                    // Add image URL if provided
+                    formData.append('image', imageUrl);
+                }
+                
+                const response = await fetch('http://localhost:3000/api/analyze', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        message: message,
-                        image: image,
-                    }),
+                    body: formData, // Send as form data instead of JSON
                 });
                 
                 if (!response.ok) {
@@ -500,10 +509,6 @@
                         ` : ''}
                         <p class="text-sm leading-relaxed">${message.content}</p>
                         <div class="text-xs opacity-80 mt-3 flex items-center gap-1">
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <polyline points="12,6 12,12 16,14"></polyline>
-                            </svg>
                             ${message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
                     </div>
@@ -615,6 +620,8 @@
             }
 
             setImageUrl(url) {
+                // <CHANGE> Clear file when using URL
+                this.currentImageFile = null;
                 this.currentImageUrl = url;
                 if (url) {
                     this.previewImage.src = url;
@@ -626,6 +633,7 @@
 
             removeImage() {
                 this.currentImageUrl = '';
+                this.currentImageFile = null;
                 this.imageUrlInput.value = '';
                 this.imagePreview.classList.add('hidden');
                 this.fileInput.value = '';

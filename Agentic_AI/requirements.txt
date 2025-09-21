@@ -11,3 +11,4 @@ google-cloud-aiplatform
 requests
 pillow
 typing
+python-multipart
