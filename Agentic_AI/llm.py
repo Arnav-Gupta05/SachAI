@@ -7,5 +7,7 @@ llm = ChatVertexAI(
     model="gemini-2.5-pro",
     project=PROJECT_ID,
     location=LOCATION,
-    credentials=credentials
+    credentials=credentials,
+     temperature=0.7,
+     #max_output_tokens=1024
 )

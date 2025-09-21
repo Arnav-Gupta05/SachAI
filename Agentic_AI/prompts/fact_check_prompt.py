@@ -1,28 +1,3 @@
-# #New fact check prompt with simple llm chain 
-# from langchain.prompts import PromptTemplate
-
-# fact_check_template = """
-# You are a fact-checking assistant.  
-# Your job: verify if the claim below is REAL, FAKE, or PARTIALLY TRUE.  
-# You may use this context (from search results and image analysis):  
-# {context}
-
-# Claim: {claim}
-
-# Final Output (JSON only):
-# {{
-#   "verdict": "REAL | FAKE | PARTIALLY TRUE",
-#   "reasoning": "short reasoning"
-# }}
-# """
-
-# # Export a PromptTemplate
-# fact_check_prompt = PromptTemplate(
-#     input_variables=["claim", "context"],
-#     template=fact_check_template
-# )
-
-
 # Agentic_AI/prompts/fact_check_prompt.py
 
 from langchain.prompts import PromptTemplate
@@ -56,3 +31,11 @@ fact_check_prompt = PromptTemplate(
     input_variables=["claim", "context"],
     template=fact_check_template
 )
+
+
+
+
+
+
+
+
